@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scriu singur</title>
+<meta name="description" content="Joc educativ în limba română pentru clasa 1: sinonime, antonime, dezmierdări (diminutive) și ortografie (sau/s-au, s-a/sa, â/î, ia/ea, a/al, aceea/aceia), cuvinte cu mai multe înțelesuri și ghicitori. Copilul alege răspunsul sau unește perechi, iar o omidă galbenă crește și devine fluture. Quiz, test, exerciții de scriere corectă.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141d33);--grid:light-dark(#dbe8f6,#1e2a46);--card:light-dark(#fff,#1d2945);--ink:light-dark(#1b2340,#eef3ff);--soft:light-dark(#4f5b7c,#b3c0dd);--line:light-dark(#b9c8e2,#41527c);
+--sun:light-dark(#ffc431,#e9ab1d);--dark:#1b2340;--red:light-dark(#cf2f2a,#ff8d85);--red-bg:light-dark(#fde5e2,#4a2028);--teal:light-dark(#08706b,#6fdccf);--teal-bg:light-dark(#d9f3ee,#143f42);--go:#08706b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:18px/1.45 Andika,"Trebuchet MS",sans-serif;overflow-x:clip;background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/28px 28px,var(--bg)}
+h1,h2,.go,.tile b{font-family:"Baloo 2",Andika,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,8vw,52px);font-weight:800}h2{font-size:28px}p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:2px solid var(--line);border-radius:16px;background:var(--card);padding:12px 16px;min-height:48px}
+button:focus-visible{outline:4px solid var(--red);outline-offset:2px}
+.go{background:var(--go);border-color:var(--go);color:#fff;font-size:24px;font-weight:700;padding:16px 24px;width:100%}
+.wrap{max-width:820px;margin:0 auto;padding-inline:16px}.stack{display:grid;gap:16px;padding-block:22px 48px}
+body.caps .read{text-transform:uppercase}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--sun);color:var(--dark);overflow:hidden}
+header .wrap{padding-top:22px}header p{font-size:19px;margin-top:6px;max-width:34em}
+header svg{display:block;width:100%;height:auto;overflow:visible}
+.quiz header h1,.quiz header p{display:none}.quiz header .wrap{padding-top:0;max-width:600px}
+.seg{transform-box:fill-box;transform-origin:50% 100%;animation:w 1.6s ease-in-out infinite alternate}
+@keyframes w{to{transform:translateY(-5px)}}
+.new{animation:pop .5s ease-out}@keyframes pop{from{transform:scale(0)}70%{transform:scale(1.15)}}
+</style>
+<header><div class="wrap"><h1>Scriu singur</h1><p class="read" id="intro">Răspunde corect și omida crește. La zece răspunsuri se face fluture!</p><div id="pic"></div></div></header>
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
+@media(max-width:560px){.tiles{grid-template-columns:1fr 1fr;gap:10px}}
+.tile{text-align:left;display:grid;gap:4px;align-content:space-between;padding:14px}
+.tile b{font-size:clamp(21px,5.4vw,26px)}.tile span{font-size:16px;color:var(--soft);line-height:1.3}
+.tile i{display:block;height:8px;border-radius:9px;background:var(--grid);overflow:hidden;margin-top:6px}.tile i u{display:block;height:100%;background:var(--sun)}
+.tile.big{background:var(--teal-bg);border-color:var(--teal)}
+.opt[aria-pressed=true]{background:var(--teal-bg);border-color:var(--teal);font-weight:700}
+</style>
+<main class="wrap">
+<section id="home" class="stack">
+  <button class="go read" id="mix">Joacă din toate</button>
+  <h2 class="read">Jocuri cu cuvinte</h2><div class="tiles" id="t1"></div>
+  <h2 class="read">Cum scriem corect?</h2><div class="tiles" id="t2"></div>
+  <button class="opt" id="caps" aria-pressed="false">LITERE MARI DE TIPAR</button>
+</section>
+
+<style>
+.rule{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px;display:grid;gap:8px;font-size:21px}
+.rule b{font-size:32px;color:var(--red);line-height:1.1}.rule em{font-style:normal;color:var(--teal);font-weight:700}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}
+</style>
+<section id="rule" class="stack" hidden>
+  <h2 class="read" id="rt"></h2><div class="duo" id="rb"></div>
+  <button class="go read" id="rgo">Am înțeles. Începem!</button><button class="read" id="rback">Înapoi</button>
+</section>
+
+<style>
+.ask{font-size:19px;color:var(--soft)}.q{font-size:clamp(27px,6.5vw,36px);line-height:1.3;font-weight:700;text-wrap:balance}
+.gap{display:inline-block;min-width:1.6em;text-align:center;border-bottom:4px solid var(--red);color:var(--red);padding-inline:4px;line-height:1.1}
+.gap.let{min-width:.8em}.gap.full{border-color:var(--teal);color:var(--teal)}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ans.one{grid-template-columns:1fr}
+.ans button{font-size:clamp(20px,5.4vw,26px);font-weight:700;padding:16px 8px;overflow-wrap:anywhere}
+.ans button.big{font-size:34px}
+.ans button:disabled{cursor:default}
+.ok{background:var(--teal-bg)!important;border-color:var(--teal)!important;color:var(--teal)}
+.no{background:var(--red-bg)!important;border-color:var(--red)!important;color:var(--red)}
+.sel{background:var(--sun)!important;border-color:var(--dark)!important;color:var(--dark)}
+.say{font-size:20px;min-height:58px}.say b{display:block;font-size:22px}.say.g b{color:var(--teal)}.say.r b{color:var(--red)}
+</style>
+<section id="quiz" class="stack" hidden>
+  <div class="top"><span class="read" id="num"></span><span><button id="ear" hidden>Ascultă</button> <button class="read" id="quit">Oprește</button></span></div>
+  <p class="ask read" id="ask"></p><p class="q read" id="q"></p>
+  <div class="ans" id="ans"></div>
+  <p class="say read" id="say" aria-live="polite"></p>
+  <button class="go read" id="next" hidden>Mai departe</button>
+</section>
+
+<style>.sc{font:800 64px/1 "Baloo 2",sans-serif}#fix{display:grid;gap:10px;font-size:20px}#fix p{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 16px}#fix b{color:var(--teal)}</style>
+<section id="end" class="stack" hidden>
+  <h2 class="read" id="et"></h2><p class="sc" id="sc"></p><p class="read" id="em"></p>
+  <div id="fix"></div>
+  <button class="go read" id="again">Mai joc o dată</button><button class="read" id="menu">Alt joc</button>
+</section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i),pick=a=>a[Math.floor(Math.random()*a.length)],
+shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},
+cap=s=>s[0].toUpperCase()+s.slice(1),list=s=>s.trim().split(/\s*\n\s*/);
+
+/* ---------- cuvinte ---------- pereche | pereche | fel (întrebările aleg variante de același fel) | grup: nu apar împreună */
+const P=s=>s.split(';').map(x=>{const[a,b,k,g]=x.trim().split('|');return{a,b,k,g}});
+const SYN=P(`elev|școlar|s;copac|arbore|s;drum|cale|s;prieten|amic|s;zăpadă|nea|s;timp|vreme|s;învățător|dascăl|s;cadou|dar|s;liniște|tăcere|s;pădure|codru|s;steag|drapel|s;doctor|medic|s;greșeală|eroare|s;poveste|basm|s;cameră|odaie|s|c;casă|locuință|s|c;luptă|bătălie|s;sfat|povață|s;vesel|bucuros|a;supărat|necăjit|a;curajos|viteaz|a;deștept|isteț|a;harnic|muncitor|a;mic|mărunt|a;repede|iute|a;vorbește|discută|v|x;lucrează|muncește|v;începe|pornește|v;termină|sfârșește|v;strigă|țipă|v|x;privește|se uită|v`);
+const ANT=P(`mare|mic|a|m;alb|negru|a;cald|rece|a;bun|rău|a;vesel|trist|a;înalt|scund|a|m;greu|ușor|a;plin|gol|a;curat|murdar|a;deschis|închis|a;tânăr|bătrân|a|n;nou|vechi|a|n;lung|scurt|a|m;gros|subțire|a|m;harnic|leneș|a;dulce|amar|a;bogat|sărac|a;moale|tare|a;sus|jos|d;repede|încet|d;departe|aproape|d;mult|puțin|d;devreme|târziu|d;înainte|înapoi|d;zi|noapte|s;început|sfârșit|s;vară|iarnă|s;prieten|dușman|s;adevăr|minciună|s;zgomot|liniște|s;pace|război|s|x;intră|iese|v;urcă|coboară|v;râde|plânge|v;vine|pleacă|v;doarme|se trezește|v`);
+const DIM=P(`casă|căsuță;pisică|pisicuță;urs|ursuleț;floare|floricică;copil|copilaș||o;frate|frățior;soră|surioară;mamă|mămică;tată|tătic;bunică|bunicuță;iepure|iepuraș;pui|puișor;pat|pătuț;masă|măsuță;scaun|scăunel;băiat|băiețel||o;fată|fetiță||o;cățel|cățeluș;carte|cărticică;rochie|rochiță;creion|creionaș;pom|pomișor;stea|steluță;nas|năsuc;mână|mânuță;picior|picioruș;cap|căpșor;vulpe|vulpiță;rață|rățușcă;cal|căluț;barcă|bărcuță;mașină|mașinuță;pahar|păhărel;frunză|frunzuliță;pasăre|păsărică;ghiozdan|ghiozdănel;brad|brăduț;nor|norișor;șoarece|șoricel`);
+const PLAIN='veveriță,păpușă,furnică,cireașă,albină,școală,caiet,fereastră,lămâie,munte,ploaie,profesor,fluture,pădure'.split(',');
+
+/* ---------- propoziții: {răspunsul} este locul gol ---------- */
+const FILL={
+sau:{o:['sau','s-au'],h:{'sau':'Poți spune „ori”. Atunci scriem sau.','s-au':'Este o acțiune. Atunci scriem s-au.'},l:list(`Vrei ceai {sau} lapte?
+Copiii {s-au} jucat în parc.
+Fetele {s-au} ascuns după copac.
+Mergem la munte {sau} la mare?
+Frunzele {s-au} îngălbenit.
+Bei apă {sau} suc?
+Băieții {s-au} împăcat.
+Porți căciulă {sau} pălărie?
+Elevii {s-au} așezat în bănci.
+Desenezi un pom {sau} o floare?
+Păsările {s-au} întors din țările calde.
+Pleci azi {sau} mâine?
+Prietenii {s-au} întâlnit la școală.
+Alegi mingea roșie {sau} mingea verde?`)},
+sa:{o:['s-a','sa'],h:{'s-a':'Este o acțiune. Atunci scriem s-a.','sa':'Poți spune „ei” sau „lui”. Atunci scriem sa.'},l:list(`Ana {s-a} spălat pe mâini.
+Maria dansează. Rochia {sa} este albastră.
+Mihai {s-a} trezit devreme.
+Ana râde. Mama {sa} face o plăcintă.
+Soarele {s-a} ascuns după nori.
+Elena se joacă. Păpușa {sa} are păr lung.
+Câinele {s-a} culcat pe covor.
+Ioana face ordine. Camera {sa} este curată.
+Paharul {s-a} spart.
+Ina citește. Cartea {sa} are poze.
+Laura {s-a} îmbrăcat gros.
+Maria are opt ani. Sora {sa} este mai mică.
+Zăpada {s-a} topit.
+Bunica ne așteaptă. Casa {sa} are un gard verde.`)},
+ai:{let:1,o:['â','î'],h:{'â':'Litera este în interiorul cuvântului. Scriem â.','î':'Litera este la început sau la sfârșit. Scriem î.'},l:list(`p{â}ine
+z{â}mbet
+Rom{â}nia
+m{â}nă
+c{â}ine
+l{â}nă
+v{â}nt
+r{â}u
+c{â}ntec
+g{â}scă
+m{â}ncare
+fânt{â}nă
+{î}nalt
+{î}mpreună
+hotăr{î}
+{î}nghețată
+{î}nger
+{î}ntuneric
+{î}nceput
+{î}not
+cobor{î}
+ur{î}
+{î}ncet
+{î}mpărat`)},
+ia:{o:['ia','ea'],h:{'ia':'Este o acțiune: a lua. Scriem ia.','ea':'Este o fată sau o persoană. Scriem ea.'},l:list(`El {ia} o carte.
+{Ea} este Maria.
+Maria {ia} mărul.
+{Ea} citește.
+Dan {ia} ghiozdanul.
+{Ea} cântă la pian.
+Bunica {ia} coșul.
+{Ea} are o rochie nouă.
+Tata {ia} umbrela.
+{Ea} a desenat o casă.
+Pisica {ia} peștele.
+Vreau să merg cu {ea}.
+Luca {ia} creionul roșu.
+{Ea} este sora mea.
+Mă joc cu {ea} în curte.`)},
+dif:{let:1,o:['ia','ea'],h:{'ia':'Este la început de silabă. Scriem ia.','ea':'Este la mijloc de silabă sau la sfârșit de cuvânt. Scriem ea.'},l:list(`{ia}rtă
+Ma{ia}
+{ia}rnă
+{ia}rbă
+bă{ia}t
+{ia}rmaroc
+{ia}răși
+{ia}urt
+ploa{ia}
+foa{ia}
+cur{ea}
+n{ea}m
+s{ea}ră
+st{ea}
+caf{ea}
+perd{ea}
+d{ea}l
+gr{ea}
+cr{ea}ngă
+al{ea}rgă
+tr{ea}bă
+n{ea}gră`)},
+al:{o:['a','al'],h:{'a':'Spunem: o … a fetei. Scriem a.','al':'Spunem: un … al fetei. Scriem al.'},
+ l:['Rochia,Cartea,Oglinda,Mingea,Păpușa,Geanta,Pisica,Umbrela,Bicicleta,Jucăria'.split(',').map(x=>[x,'a']),'Ceasul,Caietul,Ghiozdanul,Creionul,Scaunul,Pixul,Câinele,Fularul,Balonul,Mărul'.split(',').map(x=>[x,'al'])].flat().map(([x,a],i)=>`${x} e {${a}} ${['Laurei','Inei','Anei','Ianei','Mariei','Elenei'][(i*5+(i>>2))%6]}.`)},
+ac:{o:['aceea','aceia'],h:{'aceea':'Este un singur obiect sau o singură ființă. Scriem aceea.','aceia':'Sunt mai mulți. Scriem aceia.'},l:list(`Cana {aceea} era mică.
+Cerceii {aceia} erau aurii.
+Fata {aceea} cântă.
+Copiii {aceia} aleargă.
+Casa {aceea} este înaltă.
+Pomii {aceia} au flori.
+Cartea {aceea} are poze.
+Nasturii {aceia} sunt albaștri.
+Pisica {aceea} doarme.
+Băieții {aceia} joacă fotbal.
+Floarea {aceea} miroase frumos.
+Iepurii {aceia} sunt albi.
+Masa {aceea} este rotundă.
+Norii {aceia} sunt negri.`)}};
+
+/* cuvânt | propoziție | corect | celelalte */
+const SENS=list(`ochi|Am mâncat un ochi la micul dejun.|un ou prăjit|partea feței cu care vedem|o bucată de geam
+ochi|Ana are ochi albaștri.|partea feței cu care vedem|ouă prăjite|bucăți de geam
+ochi|Mama aprinde un ochi la aragaz.|locul unde arde focul|un ou prăjit|partea feței cu care vedem
+ochi|S-a spart un ochi de geam.|o bucată de sticlă din fereastră|un ou prăjit|locul unde arde focul
+broască|O broască sare în lac.|un animal verde|încuietoarea ușii|o floare
+broască|Cheia a rămas în broască.|încuietoarea ușii|un animal verde|o cutie
+corn|Am mâncat un corn cu gem.|ceva bun de mâncat, din aluat|ce are cerbul pe cap|o jucărie
+corn|Melcul are un corn mai scurt.|ce are pe cap|ceva de mâncat, din aluat|un copac
+leu|Un leu rage în savană.|un animal sălbatic|un ban|o pasăre
+leu|Creionul costă un leu.|un ban|un animal sălbatic|un nume
+nouă|Am o minge nouă.|nu este veche|numărul 9|este rotundă
+nouă|Pe ramură stau nouă păsări.|numărul 9|nu sunt vechi|sunt mici
+mare|Vara înotăm în mare.|o apă întinsă și sărată|nu este mic|un munte
+mare|Elefantul este mare.|nu este mic|o apă întinsă|este vesel
+toc|Pantoful are un toc înalt.|partea de sub călcâi|rama ușii|un șiret
+pară|Am mâncat o pară dulce.|un fruct|o flacără|o prăjitură
+somn|Bunicul a prins un somn în râu.|un pește|când dormim|un vis
+somn|Puiul de urs doarme un somn adânc.|când dormim|un pește|un joc
+lac|Rațele înoată pe lac.|o apă|vopsea pentru unghii|o pădure`).map(x=>x.split('|'));
+const GHIC=list(`Noaptea stă pe cer și luminează cât dormi tu. Uneori e rotundă, alteori e ca o seceră.|luna|soarele|norul|fulgerul
+Vine ziua, ne încălzește și pleacă seara la culcare.|soarele|luna|steaua|zăpada
+Are foi, dar nu e copac. Are povești, dar nu vorbește.|cartea|caietul|radioul|floarea
+Merge cu tine la școală, în spatele tău, plin de cărți.|ghiozdanul|penarul|pantoful|fularul
+Are șapte culori și apare după ploaie.|curcubeul|norul|fulgerul|steaua
+Stă închisă când e soare și se deschide când plouă.|umbrela|fereastra|cartea|poarta
+Are ace, dar nu coase. Toamna face foșnet prin frunze.|ariciul|iepurele|vulpea|bradul
+Are ace și iarna rămâne verde. Îl împodobim de sărbători.|bradul|ariciul|mărul|stejarul
+Cade din cer albă și rece. Din ea facem un om.|zăpada|ploaia|frunza|grindina
+Scrie și desenează, iar când îl ascuți devine mai scurt.|creionul|pixul|rigla|penarul
+Face tic-tac și ne spune cât este ora.|ceasul|telefonul|clopotul|toba
+Toarce, dar nu face lână. Vânează șoareci.|pisica|câinele|bunica|oaia`).map(x=>x.split('|'));
+
+/* ---------- jocurile ---------- */
+const G={
+syn:{n:'Sinonime',d:'Înseamnă la fel',r:[['Sinonime','Cuvinte diferite care înseamnă la fel.','copac = arbore'],['Cum le găsești?','Pune un cuvânt în locul celuilalt. Propoziția spune același lucru.','Am primit un cadou. Am primit un dar.']]},
+ant:{n:'Antonime',d:'Înseamnă invers',r:[['Antonime','Cuvinte care au înțeles opus.','zi și noapte'],['Cum le găsești?','Întreabă-te: cum este invers?','mare și mic']]},
+dim:{n:'Dezmierdări',d:'Cuvinte mici și dulci',r:[['Dezmierdări','Așa alintăm. Cuvântul arată ceva mic sau drag.','urs, ursuleț'],['Ascultă sfârșitul','Multe se termină în -uță, -iță, -el, -aș, -uleț sau -ișor.','casă, căsuță']]},
+sens:{n:'Ochi și ochi',d:'Un cuvânt, mai multe înțelesuri',r:[['ochi','Același cuvânt poate însemna lucruri diferite.','Am ochi verzi. Mănânc un ochi.'],['Cum afli?','Citește toată propoziția. Ea îți spune înțelesul.','Aprind un ochi la aragaz.']]},
+ghic:{n:'Ghicitori',d:'Ghicește cuvântul'},
+sau:{n:'sau / s-au',d:'vară sau iarnă',w:1,r:[['sau','Îl poți înlocui cu „ori”.','vară sau iarnă'],['s-au','Arată o acțiune. Sunt două cuvinte.','s-au împăcat']]},
+sa:{n:'s-a / sa',d:'Sorina s-a ascuns',w:1,r:[['s-a','Arată o acțiune.','Sorina s-a ascuns.'],['sa','Îl poți înlocui cu „ei”.','Cartea sa e interesantă.']]},
+ai:{n:'â / î',d:'pâine, înalt',w:1,r:[['â','Se scrie în interiorul cuvântului.','pâine, zâmbet, România'],['î','Se scrie la începutul și la sfârșitul cuvântului.','înalt, împreună, hotărî']]},
+ia:{n:'ia / ea',d:'Ea ia mărul',w:1,r:[['ia','O acțiune: a lua.','Maria ia mărul.'],['ea','O fată, o persoană.','Ea citește.']]},
+dif:{n:'ia / ea în cuvinte',d:'iarnă, stea',w:1,r:[['ia','La început de silabă și la început de cuvânt.','iar-tă, Ma-ia'],['ea','La mijloc de silabă și la sfârșit de cuvânt.','cu-rea, neam']]},
+al:{n:'a / al',d:'e a Laurei',w:1,r:[['a','o rochie, o carte, o oglindă','Cartea e a Inei.'],['al','un ceas, un caiet, un ghiozdan','Caietul e al Anei.']]},
+ac:{n:'aceea / aceia',d:'una sau mai mulți',w:1,r:[['aceea','Un singur obiect.','Cana aceea era mică.'],['aceia','Multe obiecte.','Cerceii aceia erau aurii.']]}};
+
+const apart=(p,all,n)=>{const out=[],used=new Set([p.a,p.b]),g=new Set([p.g]);for(const x of shuf(all)){if(out.length==n)break;if(x===p||used.has(x.a)||used.has(x.b)||(x.g&&g.has(x.g))||(p.k&&x.k!==p.k))continue;out.push(x);used.add(x.a);used.add(x.b);if(x.g)g.add(x.g)}return out};
+const pairs=(all,ask)=>{const p=pick(all),s=[p,...apart({...p,k:''},all.filter(x=>x!==p),3)];return{t:'pairs',ask,ps:s.map(x=>[x.a,x.b]),L:shuf(s.map(x=>x.a)),R:shuf(s.map(x=>x.b))}};
+const word=(all,k)=>{
+  const its=shuf(all).slice(0,8),A={syn:'Alege cuvântul care înseamnă la fel.',ant:'Alege cuvântul cu înțeles opus.',dim:'Cum dezmierdăm cuvântul?'}[k];
+  const qs=its.map((p,i)=>{
+    if(k=='dim'&&i%3==1)return{ask:'Găsește dezmierdarea.',q:'Care cuvânt alintă?',a:p.b,o:shuf([p.b,...shuf(PLAIN).slice(0,3)]),h:`${p.a}, ${p.b}`};
+    if(k=='dim'&&i%3==2)return{ask:'De la ce cuvânt vine?',q:p.b,a:p.a,o:shuf([p.a,...apart(p,all,3).map(x=>x.a)]),h:`${p.a}, ${p.b}`};
+    const f=k!='dim'&&Math.random()<.5,x=f?{...p,a:p.b,b:p.a}:p;
+    return{ask:A,q:x.a,a:x.b,o:shuf([x.b,...apart(p,all,3).map(y=>f?y.a:y.b)]),h:k=='syn'?`${x.a} = ${x.b}`:k=='ant'?`${x.a} este opus cu ${x.b}`:`${x.a}, ${x.b}`}});
+  const pa={syn:'Unește cuvintele care înseamnă la fel.',ant:'Unește cuvintele opuse.',dim:'Unește cuvântul cu dezmierdarea lui.'}[k];
+  qs.splice(4,0,pairs(all,pa));qs.push(pairs(all,pa));return qs};
+const fill=k=>{const F=FILL[k],by=F.o.map(o=>shuf(F.l.filter(s=>s.match(/{(.*)}/)[1].toLowerCase()==o)).slice(0,5));
+  return shuf(by.flat()).map(s=>{const m=s.match(/^(.*){(.*)}(.*)$/),up=m[2]!=m[2].toLowerCase();return{ask:F.let?'Ce scriem în cuvânt?':'Ce scriem în propoziție?',pre:m[1],post:m[3],let:F.let,a:m[2],o:F.o.map(x=>up?cap(x):x),h:F.h[m[2].toLowerCase()]}})};
+const make=k=>k=='syn'?word(SYN,k):k=='ant'?word(ANT,k):k=='dim'?word(DIM,k)
+ :k=='sens'?shuf(SENS).slice(0,10).map(x=>({ask:`Ce înseamnă „${x[0]}” aici?`,q:x[1],a:x[2],o:shuf(x.slice(2)),one:1,h:`Aici, „${x[0]}” înseamnă: ${x[2]}.`}))
+ :k=='ghic'?shuf(GHIC).slice(0,10).map(x=>({ask:'Ghicește!',q:x[0],a:x[1],o:shuf(x.slice(1)),h:`Este ${x[1]}.`}))
+ :k=='mix'?shuf([...['syn','ant','dim'].map(x=>pick(make(x).filter(q=>!q.t))),...shuf(Object.keys(G).slice(3)).slice(0,6).map(x=>pick(make(x))),make(pick(['syn','ant','dim'])).at(-1)])
+ :fill(k);
+
+/* ---------- omida și fluturele ---------- */
+const leaf='<path d="M-1500 160H0Q160 128 330 150T680 138H2200V200H-1500Z" fill="#2f8f4e"/><path d="M-1500 178H0Q200 146 680 160H2200" stroke="#1f6e3a" stroke-width="4" fill="none"/>';
+function cat(n,mood,fresh){
+  let s='';const x0=Math.min(560,130+n*46);
+  for(let i=n;i>0;i--){const x=x0-i*46,y=118+Math.sin(i*1.3)*9,c=i%2?'#fff4cf':'#e8542f';
+    s+=`<g class="${fresh&&i==n?'new':''} seg" style="animation-delay:${-i*.2}s"><path d="M${x-9} ${y+22}v16M${x+9} ${y+22}v16" stroke="#1b2340" stroke-width="7" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="29" fill="${c}" stroke="#1b2340" stroke-width="4"/><path d="M${x-17} ${y+13}a23 23 0 0 0 36-4" stroke="#1b2340" stroke-opacity=".18" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="${x-9}" cy="${y-11}" r="5" fill="${i%2?'#e8542f':'#fff4cf'}"/></g>`}
+  const m=mood=='sad'?'M-9 18q9-7 18 0':'M-13 12q13 16 26 0';
+  return `<svg viewBox="0 0 640 190" role="img" aria-label="Omida are ${n} inele">${leaf}${s}<g transform="translate(${x0} 100)"><g class="seg"><path d="M-14-34q-6-24-22-26M12-36q2-24 18-30" stroke="#1b2340" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="-37" cy="-61" r="7" fill="#e8542f"/><circle cx="32" cy="-67" r="7" fill="#e8542f"/><circle r="40" fill="#08706b" stroke="#1b2340" stroke-width="4"/><path d="M-26 18a32 32 0 0 0 54-6" stroke="#054d4a" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="-13" cy="-8" r="11" fill="#fff"/><circle cx="15" cy="-8" r="11" fill="#fff"/><circle cx="-10" cy="-7" r="5.5" fill="#1b2340"/><circle cx="18" cy="-7" r="5.5" fill="#1b2340"/><circle cx="-25" cy="9" r="5" fill="#ff9d7a"/><circle cx="28" cy="9" r="5" fill="#ff9d7a"/><path d="${m}" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></g></g></svg>`}
+const fly=()=>`<svg viewBox="0 0 640 190" role="img" aria-label="Fluture">${leaf}<g transform="translate(320 88)" stroke="#1b2340" stroke-width="4"><g class="seg">${[1,-1].map(d=>`<g transform="scale(${d} 1)"><path d="M6 0C40-90 150-90 130-20 120 20 60 22 6 6Z" fill="#e8542f"/><path d="M6 6C50 14 110 30 84 62 60 88 18 50 6 14Z" fill="#fff4cf"/><circle cx="94" cy="-32" r="16" fill="#fff4cf"/><circle cx="62" cy="44" r="9" fill="#08706b"/><path d="M4-34q10-26 26-28" fill="none" stroke-linecap="round"/></g>`).join('')}<rect x="-9" y="-20" width="18" height="74" rx="9" fill="#08706b"/><circle cy="-26" r="17" fill="#08706b"/><circle cx="-6" cy="-29" r="3" fill="#fff" stroke="none"/><circle cx="6" cy="-29" r="3" fill="#fff" stroke="none"/><path d="M-6-20q6 6 12 0" stroke="#fff" stroke-width="3" fill="none"/></g></g></svg>`;
+
+/* ---------- desfășurarea ---------- */
+let best={},S={v:'home'};
+try{best=JSON.parse(localStorage.getItem('scriu-best'))||{};if(localStorage.getItem('scriu-caps')=='1')caps(true)}catch(e){}
+function caps(on){document.body.classList.toggle('caps',on);$('caps').setAttribute('aria-pressed',on);try{localStorage.setItem('scriu-caps',on?'1':'0')}catch(e){}}
+function show(v){S.v=v;for(const i of['home','rule','quiz','end'])$(i).hidden=i!=v;document.body.classList.toggle('quiz',v!='home');scrollTo(0,0)}
+function home(){show('home');$('pic').innerHTML=cat(5);
+  const t=k=>`<button class="tile" data-k="${k}"><b class="${G[k].w?'':'read'}">${G[k].n}</b><span class="read">${G[k].d}</span><i role="img" aria-label="Cel mai bun rezultat: ${best[k]||0} din 10"><u style="width:${(best[k]||0)*10}%"></u></i></button>`,ks=Object.keys(G);
+  $('t1').innerHTML=ks.filter(k=>!G[k].w).map(t).join('');$('t2').innerHTML=ks.filter(k=>G[k].w).map(t).join('')}
+function rule(k){S.k=k;if(!G[k]?.r)return start(k);show('rule');$('pic').innerHTML=cat(1);$('rt').textContent=G[k].n;
+  $('rb').innerHTML=G[k].r.map(r=>`<div class="rule"><b>${r[0]}</b><span class="read">${r[1]}</span><em class="read">${r[2]}</em></div>`).join('')}
+function start(k){S={v:'quiz',k,qs:make(k),i:0,ok:0,bad:[]};show('quiz');ask()}
+function txt(q,a){return q.t?q.ps.map(p=>p.join(' – ')).join(', '):q.pre!=null?q.pre+(a?q.a:'…')+q.post:q.q}
+function say(cls,b,t){$('say').className='say read '+cls;$('say').innerHTML=b?`<b>${b}</b>${t||''}`:''}
+function ask(){
+  const q=S.qs[S.i];S.miss=0;S.done=false;$('pic').innerHTML=cat(S.ok);$('next').hidden=true;say('');
+  $('num').textContent=`${S.i+1} din ${S.qs.length}`;$('ask').textContent=q.ask;$('q').hidden=!!q.t;
+  $('q').innerHTML=q.pre!=null?`${q.pre}<span class="gap ${q.let?'let':''}" id="gap">&nbsp;</span>${q.post}`:q.q||'';
+  const A=$('ans');A.className='ans'+(q.one?' one':'');
+  if(q.t){S.sel=null;S.left=q.ps.length;A.innerHTML=q.L.map((l,i)=>`<button class="read" data-s="0" data-w="${l}">${l}</button><button class="read" data-s="1" data-w="${q.R[i]}">${q.R[i]}</button>`).join('')}
+  else A.innerHTML=q.o.map(o=>`<button class="read ${q.pre!=null?'big':''}" data-w="${o}">${o}</button>`).join('')}
+function finish(){
+  const q=S.qs[S.i],good=S.miss<=(q.t?1:0);S.done=true;
+  if(good){S.ok++;$('pic').innerHTML=cat(S.ok,'',true)}else{$('pic').innerHTML=cat(S.ok);S.bad.push({x:txt(q,1),h:q.t?'':q.h})}
+  say('g',good?pick(['Bravo!','Foarte bine!','Corect!','Isteț răspuns!','Așa e!']):'Acum este corect!',q.t?'':q.h);
+  $('next').hidden=false;$('next').focus({preventScroll:true});$('next').scrollIntoView({block:'nearest'})}
+$('ans').onclick=e=>{
+  const b=e.target.closest('button');if(!b||b.disabled||S.done)return;const q=S.qs[S.i],w=b.dataset.w;
+  if(!q.t){
+    if(w==q.a){b.classList.add('ok');for(const x of $('ans').children)x.disabled=true;if($('gap')){$('gap').textContent=q.a;$('gap').classList.add('full')}finish()}
+    else{b.classList.add('no');b.disabled=true;S.miss++;$('pic').innerHTML=cat(S.ok,'sad');say('r','Mai încearcă!',q.pre!=null&&G[S.k]?.r?G[S.k].r.map(r=>`${r[0]}: ${r[1]}`).join('<br>'):'Citește încă o dată, încet.')}
+    return}
+  const s=S.sel;
+  if(!s||s.dataset.s==b.dataset.s){s?.classList.remove('sel');S.sel=s===b?null:b;S.sel?.classList.add('sel');return}
+  S.sel=null;s.classList.remove('sel');const[l,r]=s.dataset.s=='0'?[s,b]:[b,s];
+  if(q.ps.some(p=>p[0]==l.dataset.w&&p[1]==r.dataset.w)){for(const x of[l,r]){x.classList.add('ok');x.disabled=true}say('g','Da!',`${l.dataset.w} – ${r.dataset.w}`);if(!--S.left)finish()}
+  else{S.miss++;say('r','Nu se potrivesc.','Mai încearcă!');for(const x of[l,r]){x.classList.add('no');setTimeout(()=>x.classList.remove('no'),700)}}};
+function end(){
+  show('end');const n=S.qs.length,k=S.k;$('pic').innerHTML=S.ok>=n?fly():cat(S.ok);
+  if(k!='mix'&&S.ok>(best[k]||0)){best[k]=S.ok;try{localStorage.setItem('scriu-best',JSON.stringify(best))}catch(e){}}
+  $('et').textContent=S.ok>=n?'Omida s-a făcut fluture!':S.ok>=7?'Foarte bine!':'Bine ai lucrat!';
+  $('sc').textContent=`${S.ok} din ${n}`;$('em').textContent=S.bad.length?'Citește încă o dată:':'Ai răspuns corect la toate din prima!';
+  $('fix').innerHTML=S.bad.map(b=>`<p class="read"><b>${b.x}</b>${b.h?'<br>'+b.h:''}</p>`).join('')}
+$('next').onclick=()=>{S.i++;S.i<S.qs.length?ask():end()};
+$('home').onclick=e=>{const b=e.target.closest('[data-k]');if(b)rule(b.dataset.k)};
+$('mix').onclick=()=>start('mix');$('rgo').onclick=()=>start(S.k);$('again').onclick=()=>start(S.k);
+$('rback').onclick=$('quit').onclick=$('menu').onclick=home;$('caps').onclick=()=>caps(!document.body.classList.contains('caps'));
+/* butonul „Ascultă” apare doar dacă aparatul are voce românească */
+let voice;const vs=()=>{try{voice=speechSynthesis.getVoices().find(v=>/^ro/i.test(v.lang));$('ear').hidden=!voice}catch(e){}};
+vs();try{speechSynthesis.onvoiceschanged=vs}catch(e){}
+$('ear').onclick=()=>{try{const q=S.qs[S.i],u=new SpeechSynthesisUtterance(q.t||q.let?q.ask:q.ask+' '+txt(q,S.done));u.voice=voice;u.lang='ro-RO';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+const boot=d=>{if(d?.qs&&d.v=='quiz'){S={...d,sel:null};if(S.done){S.i++;S.done=false}if(S.i<S.qs.length){show('quiz');ask()}else end()}else home()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({...S,sel:null}));
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>
